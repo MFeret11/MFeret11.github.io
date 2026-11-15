@@ -636,6 +636,16 @@ a.card {
   margin-top: 28px;
 }
 
+/* Index cards on projects.html line up with the project grid */
+.story.card {
+  max-width: none;
+}
+
+.card .actions .btn {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
 .story .meta {
   font-family: var(--font-mono);
   font-size: 0.8rem;
@@ -787,6 +797,17 @@ a.card {
   border: 0;
   border-radius: 10px;
   display: block;
+}
+
+/* The SoundCloud player fills whatever height the Day job card sets */
+.music-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.music-card .embed {
+  flex: 1;
+  min-height: 300px;
 }
 
 /* ---------- Footer ---------- */

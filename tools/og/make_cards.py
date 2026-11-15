@@ -32,7 +32,7 @@ CARDS = {
     "stories": dict(e="Stories", t="Projects, and the stories behind them",
         d="A self-running home theater, a commute planner, an app that turns weather into music, and the bugs and decisions behind them."),
     "about": dict(e="About", t="Matt Feret",
-        d="Senior software engineer, home-recording musician and skier in the Philadelphia area."),
+        d="Software engineer, home-recording musician and skier in the Philadelphia area."),
     "projector-interlock": dict(e="Story · home-assistant-config", t="The projector you must not unplug",
         d="Why my projector now goes to sleep instead of losing power, and the guard that catches it waking up alone."),
     "forecast-to-song": dict(e="Story · WeatherTunes", t="How a forecast becomes a song",
