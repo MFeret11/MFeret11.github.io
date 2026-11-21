@@ -20,6 +20,7 @@
   var OLD = "c1f5e84ce9be0d1441bb63ce18d28d74e4ba2d4a"; // before the mmWave sensor
   var NEW = "8cab0de"; // mmWave presence added to basement.py
   var STANDBY = "233242e"; // projector stays in standby; stray-wake guard in interlocks.py
+  var HOUSE = "29df33c"; // curtain call holds the house lights while someone is still there
   var RULES = {
     doorOnly: ["First version: door only", "The door opened, so the lights came on. A door can't tell someone arriving from someone leaving, so nothing ever turns them off.", null],
     empty: ["Empty basement", "Nobody's downstairs, so every light is off.", "basement.py", 597],
@@ -45,7 +46,7 @@
     tuner: ["Tuner preemption", "Both TV tuners are busy, so tuner 1 is force-released over its TCP control protocol, then there's a 0.6 s settle before live TV launches.", "theater.py", 2171],
     flash: ["Score flash", "Pulse brightness between 100% and 15% in solid green. The color never changes, so the Zigbee mesh isn't flooded with commands.", "sports.py", 115],
     sessionEnd: ["Ordered shutdown", "House lights up first, then the TV box, receiver and Batocera shut down in order.", "theater.py", 2211],
-    curtain: ["Curtain call", "House lights rise to 20% warm white for 10 minutes so people can find their way out. Walking out turns everything off 1.5 s after the door closes.", "basement.py", 708],
+    curtain: ["Curtain call", "House lights rise to 20% warm white for 10 minutes so people can find their way out, and stay up while the mmWave sensor still sees someone. Walking out turns everything off 1.5 s after the door closes.", "basement.py", 931, HOUSE],
     curtainOut: ["Curtain call walk-out", "Someone walked out during the curtain call: 1.5 s later the whole basement turns off.", "basement.py", 543],
     standby: ["Standby, not off", "Session end puts the projector to sleep over HDMI-CEC. Its own fans cool the lamp, its power stays on, and the remote's power button can wake it again.", "theater.py", 2150, STANDBY],
     strayWake: ["Stray wake guard", "The lamp has been lit for 2 minutes with nobody using the theater. Send CEC sleep through the TV box, check again a minute later, and send a notification. It never cuts the power.", "interlocks.py", 184, STANDBY],
@@ -158,6 +159,23 @@
 
   // Named background timers in sim time. Setting one replaces the old one (like task.unique).
   // `fast` timers also speed up the clock while they run, for waits the log talks about.
+  // End of the curtain call's 10 minutes: lights off, unless the mmWave sensor still
+  // sees someone (staying to talk), in which case check again in a minute.
+  function curtainOver() {
+    if (!S.curtain) return;
+    if (GEAR.mmwave && S.people.length) {
+      if (!S.curtainHeld) log("Still someone here: house lights stay up");
+      S.curtainHeld = true;
+      timer("curtain", 60000, curtainOver);
+      return;
+    }
+    S.curtain = false;
+    S.curtainHeld = false;
+    allOff();
+    log("Curtain call over: basement off");
+    render();
+  }
+
   function timer(name, simDelay, fn, fast) {
     cancel(name);
     var e = epoch;
@@ -1063,15 +1081,9 @@
     S.sportsGreen = false;
     log("Center channel trim reset to 0.0 dB. Lighting back to Daily Driver");
     log("Curtain call: house lights at 20% for 10 minutes");
+    S.curtainHeld = false;
     rule("curtain");
-    timer("curtain", 600000, function () {
-      if (S.curtain) {
-        S.curtain = false;
-        allOff();
-        log("Curtain call over: basement off");
-        render();
-      }
-    });
+    timer("curtain", 600000, curtainOver);
     S.busy = false;
     render();
     if (S.projector === "on") {
