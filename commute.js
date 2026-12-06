@@ -139,7 +139,7 @@
     var n;
     if (p.missed) {
       n = {
-        icon: "🚨", level: "alert", title: "Missed Connection Alert",
+        icon: "🚨", level: "alert", title: "Missed connection",
         body: "Train " + p.T.leg1.train + " reaches " + p.station + " too late for the planned connection. Next connection is train " +
           p.conn.train + " at " + fmt(p.dep2) + ", arriving " + fmt(p.arr2) + " (planned " + fmt(p.planned) + ")."
       };
