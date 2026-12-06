@@ -20,17 +20,26 @@
 	<link rel="manifest" href="images/favicon/manifest.json">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
-	<link rel="stylesheet" href="styles.css?v=20261115">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+	<link rel="stylesheet" href="styles.css?v=20261206">
 	<script>
+		// The lights fader (0 = movie mode, 100 = lights up), set before first paint.
+		// setLights() is shared with site.js; the curve skips the murky middle.
 		(function () {
-			var t;
-			try { t = localStorage.getItem("theme"); } catch (e) {}
-			if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-			document.documentElement.dataset.theme = t;
+			var r = document.documentElement, l = null, t;
+			r.className += " js";
+			window.setLights = function (v) {
+				var down = 100 - v;
+				r.style.setProperty("--mix", (down < 50 ? down * 0.5 : 75 + (down - 50) * 0.5) + "%");
+				r.style.setProperty("--flip", down >= 50 ? "100%" : "0%");
+				r.dataset.theme = down >= 50 ? "dark" : "light";
+			};
+			try { l = localStorage.getItem("lights"); t = localStorage.getItem("theme"); } catch (e) {}
+			if (l === null || isNaN(+l)) l = t ? (t === "dark" ? 0 : 100) : (matchMedia("(prefers-color-scheme: dark)").matches ? 0 : 100);
+			setLights(+l);
 		})();
 	</script>
-	<script defer src="site.js?v=20261111"></script>
+	<script defer src="site.js?v=20261206"></script>
 	<script defer src="commute.js?v=20261030"></script>
 </head>
 <body class="commute-page">
@@ -46,7 +55,7 @@
 				<a href="projects.html">Stories</a>
 				<a href="about.html">About</a>
 			</nav>
-			<button class="lights" type="button" aria-pressed="false"><span class="lights-track" aria-hidden="true"></span><span class="lights-label">Movie mode</span></button>
+			<label class="lights"><span class="lights-label">Lights</span><input type="range" min="0" max="100" step="5" value="100" aria-label="Room lights"></label>
 		</div>
 	</header>
 
@@ -229,7 +238,7 @@
 
 	<footer class="site-footer">
 		<div class="wrap">
-			<p>admin [at] mferet [dot] com · <a href="Matthew_Feret_Resume.pdf">Résumé</a> · <a href="https://github.com/MFeret11">GitHub</a> · <a href="https://www.linkedin.com/in/mferet/">LinkedIn</a> · <a href="https://soundcloud.com/mferet">SoundCloud</a></p>
+			<p class="footer-links"><span>admin [at] mferet [dot] com</span> <a href="Matthew_Feret_Resume.pdf">Résumé</a> <a href="https://github.com/MFeret11">GitHub</a> <a href="https://www.linkedin.com/in/mferet/">LinkedIn</a> <a href="https://soundcloud.com/mferet">SoundCloud</a></p>
 			<p class="fine">Hand-written HTML and CSS. The old version of this site used a UI framework until its CDN disappeared, so this one doesn't.</p>
 		</div>
 	</footer>

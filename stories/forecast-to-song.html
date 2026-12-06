@@ -20,17 +20,26 @@
 	<link rel="manifest" href="../images/favicon/manifest.json">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
-	<link rel="stylesheet" href="../styles.css?v=20261115">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+	<link rel="stylesheet" href="../styles.css?v=20261206">
 	<script>
+		// The lights fader (0 = movie mode, 100 = lights up), set before first paint.
+		// setLights() is shared with site.js; the curve skips the murky middle.
 		(function () {
-			var t;
-			try { t = localStorage.getItem("theme"); } catch (e) {}
-			if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-			document.documentElement.dataset.theme = t;
+			var r = document.documentElement, l = null, t;
+			r.className += " js";
+			window.setLights = function (v) {
+				var down = 100 - v;
+				r.style.setProperty("--mix", (down < 50 ? down * 0.5 : 75 + (down - 50) * 0.5) + "%");
+				r.style.setProperty("--flip", down >= 50 ? "100%" : "0%");
+				r.dataset.theme = down >= 50 ? "dark" : "light";
+			};
+			try { l = localStorage.getItem("lights"); t = localStorage.getItem("theme"); } catch (e) {}
+			if (l === null || isNaN(+l)) l = t ? (t === "dark" ? 0 : 100) : (matchMedia("(prefers-color-scheme: dark)").matches ? 0 : 100);
+			setLights(+l);
 		})();
 	</script>
-	<script defer src="../site.js?v=20261111"></script>
+	<script defer src="../site.js?v=20261206"></script>
 	<link rel="alternate" type="application/atom+xml" title="Matt Feret · Stories" href="../feed.xml">
 </head>
 <body>
@@ -46,21 +55,26 @@
 				<a href="../projects.html" aria-current="page">Stories</a>
 				<a href="../about.html">About</a>
 			</nav>
-			<button class="lights" type="button" aria-pressed="false"><span class="lights-track" aria-hidden="true"></span><span class="lights-label">Movie mode</span></button>
+			<label class="lights"><span class="lights-label">Lights</span><input type="range" min="0" max="100" step="5" value="100" aria-label="Room lights"></label>
 		</div>
 	</header>
 
 	<main id="main" class="wrap">
-		<article class="story">
+		<article class="story note">
 			<p class="eyebrow"><a href="../projects.html">Stories</a></p>
 			<h1>How a forecast becomes a song</h1>
-			<p class="meta">WeatherTunes · compose.js + mapping.js · <time datetime="2026-10-31">Oct 31, 2026</time></p>
-			<p>
-				WeatherTunes takes one day's hourly forecast and turns it into a song about 20 seconds long. Every hour from midnight to 11 pm gets two beats,
-				so a storm that passes in an hour still gets its moment. I didn't want data beeping at random pitches, so I built it around one rule:
-				the weather picks the musical choices, and music theory keeps them in tune.
-			</p>
-			<table>
+			<p class="meta"><a href="https://github.com/MFeret11/WeatherTunes">WeatherTunes</a><span>Published <time datetime="2026-10-31">Oct 31, 2026</time></span><span>Rewritten <time datetime="2026-12-06">Dec 6, 2026</time></span></p>
+			<dl class="note-body">
+				<dt>What went wrong</dt>
+				<dd>Storms and heat waves were easy to tell apart. But when I listened to 89 everyday forecasts from 12 cities, too many sounded alike, and one organ pad played under 40% of them.</dd>
+				<dt>What I changed</dt>
+				<dd>I moved the cut-offs to where everyday weather actually falls, split cloudy days into three different pads, and let calm days follow their own small changes in gusts, rain chance and cloud.</dd>
+				<dt>Why it's here</dt>
+				<dd>Test with typical input, not just the dramatic cases. The extremes were never the problem.</dd>
+			</dl>
+			<details class="more">
+				<summary>The full weather-to-music mapping</summary>
+				<table>
 				<thead><tr><th scope="col">Weather</th><th scope="col">Music</th></tr></thead>
 				<tbody>
 					<tr><td>Cloud, rain and storms</td><td>The scale: bright Lydian on a clear, warm day, then major, Mixolydian, Dorian and minor, down to dark Phrygian in a downpour.</td></tr>
@@ -75,38 +89,20 @@
 					<tr><td>Calm, fog or freezing air</td><td>Half-time bass. Rough hours switch it to double time.</td></tr>
 				</tbody>
 			</table>
-			<p>
-				Then the day tells its story. Each hour gets an intensity from its rain, gusts and thunder. The song builds for a few hours before rough
-				weather arrives, swells at the peak while a low drum grows into a roll, and releases afterward with a sparser melody and more reverb.
-				When the sky clearly brightens or darkens, the song changes mode on the same root, so a stormy morning that clears can end in major.
-				A calm day keeps one mood and just breathes with its own small changes.
-			</p>
-			<p class="callout">
-				The theory rules are short: every note stays in the scale, beats 1 and 3 land on a note of the current chord, big leaps move an octave
-				closer, and every section ends on the root or the fifth. The chord-tone rule did the most to make it sound composed instead of random.
-			</p>
-			<p>
-				Three of the sample days show the range. A 47 °C July day in Phoenix plays in C Lydian on a reedy pipe, with a soft arpeggio running
-				through the clear daylight. A drizzly London day plays in F♯ minor on plucked strings over ghostly, wordless voices, with the rain beat
-				under every hour. An Oslo snowstorm plays in A minor on glass bells over a hushed choir, at 156 BPM because of the wind.
-			</p>
-			<p>
-				The hardest part was ordinary weather. Extreme days are easy to tell apart. When I listened to 89 everyday forecasts from 12 cities,
-				too many of them sounded alike, and one organ pad played under 40% of them. So I moved the cut-offs to where everyday weather actually
-				falls, split cloudy days into three different pads, and let calm days swell with changes measured against their own range.
-			</p>
-			<p>The same place and day always give the same song, and the liner notes under each one explain why it sounds the way it does. <a href="https://mferet.com/WeatherTunes/">Hear today's weather where you are.</a></p>
+			</details>
+			<p class="note-proof">The code: <a href="https://github.com/MFeret11/WeatherTunes/commit/51cda89">commit 51cda89</a> (Give calm days more variety: follow the day's small changes).</p>
+			<p><a class="btn" href="https://mferet.com/WeatherTunes/">Hear your weather</a></p>
 		</article>
 
 		<nav class="story-nav" aria-label="More stories">
-			<a href="../projects.html">← All stories</a>
-			<a href="phone-crackle.html">Next: The song my phone couldn't play →</a>
+			<a href="../projects.html">All stories</a>
+			<a href="phone-crackle.html">Next: The song my phone couldn't play</a>
 		</nav>
 	</main>
 
 	<footer class="site-footer">
 		<div class="wrap">
-			<p>admin [at] mferet [dot] com · <a href="../Matthew_Feret_Resume.pdf">Résumé</a> · <a href="https://github.com/MFeret11">GitHub</a> · <a href="https://www.linkedin.com/in/mferet/">LinkedIn</a> · <a href="https://soundcloud.com/mferet">SoundCloud</a></p>
+			<p class="footer-links"><span>admin [at] mferet [dot] com</span> <a href="../Matthew_Feret_Resume.pdf">Résumé</a> <a href="https://github.com/MFeret11">GitHub</a> <a href="https://www.linkedin.com/in/mferet/">LinkedIn</a> <a href="https://soundcloud.com/mferet">SoundCloud</a></p>
 			<p class="fine">Hand-written HTML and CSS. The old version of this site used a UI framework until its CDN disappeared, so this one doesn't.</p>
 		</div>
 	</footer>

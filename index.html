@@ -20,17 +20,26 @@
 	<link rel="manifest" href="images/favicon/manifest.json">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
-	<link rel="stylesheet" href="styles.css?v=20261115">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+	<link rel="stylesheet" href="styles.css?v=20261206">
 	<script>
+		// The lights fader (0 = movie mode, 100 = lights up), set before first paint.
+		// setLights() is shared with site.js; the curve skips the murky middle.
 		(function () {
-			var t;
-			try { t = localStorage.getItem("theme"); } catch (e) {}
-			if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-			document.documentElement.dataset.theme = t;
+			var r = document.documentElement, l = null, t;
+			r.className += " js";
+			window.setLights = function (v) {
+				var down = 100 - v;
+				r.style.setProperty("--mix", (down < 50 ? down * 0.5 : 75 + (down - 50) * 0.5) + "%");
+				r.style.setProperty("--flip", down >= 50 ? "100%" : "0%");
+				r.dataset.theme = down >= 50 ? "dark" : "light";
+			};
+			try { l = localStorage.getItem("lights"); t = localStorage.getItem("theme"); } catch (e) {}
+			if (l === null || isNaN(+l)) l = t ? (t === "dark" ? 0 : 100) : (matchMedia("(prefers-color-scheme: dark)").matches ? 0 : 100);
+			setLights(+l);
 		})();
 	</script>
-	<script defer src="site.js?v=20261111"></script>
+	<script defer src="site.js?v=20261206"></script>
 </head>
 <body>
 	<a class="skip" href="#main">Skip to content</a>
@@ -45,84 +54,102 @@
 				<a href="projects.html">Stories</a>
 				<a href="about.html">About</a>
 			</nav>
-			<button class="lights" type="button" aria-pressed="false"><span class="lights-track" aria-hidden="true"></span><span class="lights-label">Movie mode</span></button>
+			<label class="lights"><span class="lights-label">Lights</span><input type="range" min="0" max="100" step="5" value="100" aria-label="Room lights"></label>
 		</div>
 	</header>
 
 	<main id="main" class="wrap">
 		<section class="hero">
 			<div>
-				<p class="eyebrow">Hi, I'm Matt</p>
+				<p class="hello">Hi, I'm Matt.</p>
 				<h1>I build things my household uses.</h1>
 				<p class="lede">
 					I'm a software engineer in the Philadelphia area, working in Java, Python and AWS.
 					At home I've built a theater that runs itself, a commute dashboard for my partner,
-					and an app that plays the forecast as music. Next, I'm sharing it as a Home Assistant card.
+					and an app that plays the forecast as music.
 				</p>
 				<div class="actions">
-					<a class="btn primary" href="projects.html">See the projects →</a>
-					<a class="btn" href="https://mferet.com/WeatherTunes/">Hear your weather</a>
+					<a class="btn primary" href="#projects">See the projects</a>
 					<a class="btn" href="Matthew_Feret_Resume.pdf">Résumé (PDF)</a>
 				</div>
 			</div>
 			<figure class="hero-art">
 				<img src="images/photos/me-canyon.jpg" alt="Matt smiling in a selfie at the rim of Black Canyon of the Gunnison, mountains and clouds behind him" width="1200" height="900">
-				<figcaption>Black Canyon of the Gunnison.</figcaption>
+				<figcaption>At the Black Canyon of the Gunnison.</figcaption>
 			</figure>
 		</section>
 
-		<section class="section" aria-labelledby="explore">
-			<h2 id="explore">Poke around</h2>
-			<div class="grid">
-				<a class="card shot" href="https://mferet.com/WeatherTunes/">
-					<img src="images/home/weathertunes.jpg" alt="WeatherTunes playing a hot day in Phoenix: an album cover drawn from the forecast, a Play button and the hour-by-hour chart" width="960" height="540">
-					<div class="shot-body">
-						<p class="eyebrow">New</p>
-						<h3>WeatherTunes</h3>
-						<p>Your forecast, played as music. Sunny days sound bright, storms go dark and minor, and the wind sets the tempo. Try your own city.</p>
-						<p class="go">Hear your weather →</p>
+		<section class="builds" id="projects" aria-labelledby="projects-h">
+			<h2 class="home-h2" id="projects-h">Things I've built</h2>
+
+			<article class="build featured">
+				<a class="build-shot" href="https://mferet.com/WeatherTunes/" tabindex="-1" aria-hidden="true">
+					<img src="images/home/weathertunes.jpg" alt="" width="960" height="540">
+				</a>
+				<div>
+					<h3><a href="https://mferet.com/WeatherTunes/">WeatherTunes</a></h3>
+					<p>Your forecast, played as music. Sunny days sound bright, storms go dark and minor, and the wind sets the tempo. The same place and day always plays the same song, with liner notes that explain why.</p>
+					<ul class="tags" aria-label="Built with"><li>JavaScript</li><li>Tone.js</li><li>Web Audio</li><li>Open-Meteo</li></ul>
+					<div class="actions">
+						<a class="btn primary" href="https://mferet.com/WeatherTunes/">Hear your weather</a>
+						<a class="btn" href="https://github.com/MFeret11/WeatherTunes">GitHub</a>
 					</div>
+				</div>
+			</article>
+
+			<article class="build">
+				<a class="build-shot" href="basement.html" tabindex="-1" aria-hidden="true">
+					<img src="images/home/theater.jpg" alt="" loading="lazy" width="960" height="541">
 				</a>
-				<a class="card shot" href="basement.html">
-					<img src="images/home/theater.jpg" alt="The basement simulator on game day: a football game on the projector screen and every light flashing green" loading="lazy" width="960" height="541">
-					<div class="shot-body">
-						<p class="eyebrow">Interactive</p>
-						<h3>Theater Automation</h3>
-						<p>It started with not wanting to get up for the lights, and kept growing one problem at a time. Walk downstairs, press play, score a touchdown, then try to break the projector's safety interlock.</p>
-						<p class="go">Go downstairs →</p>
+				<div>
+					<h3><a href="basement.html">Theater Automation</a></h3>
+					<p>It started with not wanting to get up for the lights, and kept growing one problem at a time. Walk downstairs, press play, score a touchdown, then try to break the projector's safety interlock.</p>
+					<ul class="tags" aria-label="Built with"><li>Python</li><li>Home Assistant</li><li>pyscript</li><li>Docker</li><li>GitHub Actions</li></ul>
+					<div class="actions">
+						<a class="btn" href="basement.html">Try the simulator</a>
+						<a class="btn" href="https://github.com/MFeret11/home-assistant-config">GitHub</a>
 					</div>
+				</div>
+			</article>
+
+			<article class="build">
+				<a class="build-shot" href="commute.html" tabindex="-1" aria-hidden="true">
+					<img src="images/home/commute.jpg" alt="" loading="lazy" width="960" height="541">
 				</a>
-				<a class="card shot" href="commute.html">
-					<img src="images/home/commute.jpg" alt="The commute demo: a kitchen display warning of a missed connection beside the phone notifications that followed it" loading="lazy" width="960" height="541">
-					<div class="shot-body">
-						<p class="eyebrow">Interactive</p>
-						<h3>Good Morning Dashboard</h3>
-						<p>A commute on two Regional Rail lines, planned as one trip, which the SEPTA app can't do. Watch a weekday play out, then see what happens when a connection slips.</p>
-						<p class="go">Watch a commute →</p>
+				<div>
+					<h3><a href="commute.html">Good Morning Dashboard</a></h3>
+					<p>A commute on two Regional Rail lines, planned as one trip, which the SEPTA app can't do. Watch a weekday play out, then see what happens when a connection slips.</p>
+					<ul class="tags" aria-label="Built with"><li>Python</li><li>FastAPI</li><li>APScheduler</li><li>Docker</li><li>pytest</li></ul>
+					<div class="actions">
+						<a class="btn" href="commute.html">Watch a commute</a>
+						<a class="btn" href="https://github.com/MFeret11/Good_Morning_Dashboard">GitHub</a>
 					</div>
-				</a>
-			</div>
-			<div class="grid grid-2">
-				<a class="card" href="projects.html">
-					<p class="eyebrow">Stories</p>
-					<h3>Projects and stories</h3>
-					<p>Every project, plus the bugs and design decisions behind them: the projector you must not unplug, and why a missing notification reads as "all good".</p>
-					<p class="go">Read them →</p>
-				</a>
-				<a class="card" href="about.html">
-					<p class="eyebrow">Off the clock</p>
-					<h3>Guitar, synths and snow</h3>
-					<p>I record music at home, ski whenever I can and go to a lot of live shows. There's a SoundCloud player on the About page.</p>
-					<p class="go">About me →</p>
-				</a>
-			</div>
+				</div>
+			</article>
 		</section>
 
+		<div class="home-more">
+			<section aria-labelledby="stories-h">
+				<h2 id="stories-h">Stories</h2>
+				<ul class="story-list">
+					<li><a href="stories/forecast-to-song.html">How a forecast becomes a song</a><span>Everyday weather all sounded alike. Test with typical input.</span></li>
+					<li><a href="stories/phone-crackle.html">The song my phone couldn't play</a><span>Two fixes went after symptoms. Profile before optimizing.</span></li>
+					<li><a href="stories/projector-interlock.html">The projector you must not unplug</a><span>Hardware that can be damaged needs a safe default.</span></li>
+					<li><a href="stories/missing-notification.html">A missing notification reads as "all good"</a><span>For an alert, silence has to mean something.</span></li>
+				</ul>
+				<a class="go" href="projects.html">All projects and stories</a>
+			</section>
+			<section aria-labelledby="off-h">
+				<h2 id="off-h">Off the clock</h2>
+				<p>I play guitar and synths and record at home, ski whenever I can, and go to a lot of live shows. The rest of the time goes to the outdoors, staying fit, and the humanities.</p>
+				<a class="go" href="about.html">About me</a>
+			</section>
+		</div>
 	</main>
 
 	<footer class="site-footer">
 		<div class="wrap">
-			<p>admin [at] mferet [dot] com · <a href="Matthew_Feret_Resume.pdf">Résumé</a> · <a href="https://github.com/MFeret11">GitHub</a> · <a href="https://www.linkedin.com/in/mferet/">LinkedIn</a> · <a href="https://soundcloud.com/mferet">SoundCloud</a></p>
+			<p class="footer-links"><span>admin [at] mferet [dot] com</span> <a href="Matthew_Feret_Resume.pdf">Résumé</a> <a href="https://github.com/MFeret11">GitHub</a> <a href="https://www.linkedin.com/in/mferet/">LinkedIn</a> <a href="https://soundcloud.com/mferet">SoundCloud</a></p>
 			<p class="fine">Hand-written HTML and CSS. The old version of this site used a UI framework until its CDN disappeared, so this one doesn't.</p>
 		</div>
 	</footer>

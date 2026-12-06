@@ -20,17 +20,26 @@
 	<link rel="manifest" href="images/favicon/manifest.json">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
-	<link rel="stylesheet" href="styles.css?v=20261115">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+	<link rel="stylesheet" href="styles.css?v=20261206">
 	<script>
+		// The lights fader (0 = movie mode, 100 = lights up), set before first paint.
+		// setLights() is shared with site.js; the curve skips the murky middle.
 		(function () {
-			var t;
-			try { t = localStorage.getItem("theme"); } catch (e) {}
-			if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-			document.documentElement.dataset.theme = t;
+			var r = document.documentElement, l = null, t;
+			r.className += " js";
+			window.setLights = function (v) {
+				var down = 100 - v;
+				r.style.setProperty("--mix", (down < 50 ? down * 0.5 : 75 + (down - 50) * 0.5) + "%");
+				r.style.setProperty("--flip", down >= 50 ? "100%" : "0%");
+				r.dataset.theme = down >= 50 ? "dark" : "light";
+			};
+			try { l = localStorage.getItem("lights"); t = localStorage.getItem("theme"); } catch (e) {}
+			if (l === null || isNaN(+l)) l = t ? (t === "dark" ? 0 : 100) : (matchMedia("(prefers-color-scheme: dark)").matches ? 0 : 100);
+			setLights(+l);
 		})();
 	</script>
-	<script defer src="site.js?v=20261111"></script>
+	<script defer src="site.js?v=20261206"></script>
 	<link rel="alternate" type="application/atom+xml" title="Matt Feret · Stories" href="feed.xml">
 </head>
 <body>
@@ -46,7 +55,7 @@
 				<a href="projects.html" aria-current="page">Stories</a>
 				<a href="about.html">About</a>
 			</nav>
-			<button class="lights" type="button" aria-pressed="false"><span class="lights-track" aria-hidden="true"></span><span class="lights-label">Movie mode</span></button>
+			<label class="lights"><span class="lights-label">Lights</span><input type="range" min="0" max="100" step="5" value="100" aria-label="Room lights"></label>
 		</div>
 	</header>
 
@@ -54,7 +63,7 @@
 		<p class="eyebrow">Stories</p>
 		<h1>Projects, and the stories behind them</h1>
 		<p class="lede">
-			Things I've built for fun, all public on GitHub. Some run in production at my house; one plays music in your browser. Below the projects are the parts I'd tell you about over an NA beer.
+			Things I've built for fun, all public on GitHub. Some run in production at my house; one plays music in your browser. Below them are short notes on the bugs and decisions behind them.
 		</p>
 
 		<section class="section grid" aria-label="The projects">
@@ -81,48 +90,41 @@
 			</div>
 		</section>
 
-		<section class="section">
-			<article class="story card" id="projector">
-				<p class="meta">home-assistant-config · safety interlocks · <time datetime="2026-10-23">Oct 23, 2026</time></p>
-				<h2><a href="stories/projector-interlock.html">The projector you must not unplug</a></h2>
-				<p>Why my projector now goes to sleep instead of losing power, and the guard that catches it waking up alone.</p>
-				<p><a href="stories/projector-interlock.html">Read the story →</a></p>
-			</article>
-
-			<article class="story card" id="weather-music">
-				<p class="meta">WeatherTunes · compose.js + mapping.js · <time datetime="2026-10-31">Oct 31, 2026</time></p>
-				<h2><a href="stories/forecast-to-song.html">How a forecast becomes a song</a></h2>
-				<p>How WeatherTunes maps an hourly forecast onto scale, key, tempo and instruments, and keeps it all in tune.</p>
-				<p><a href="stories/forecast-to-song.html">Read the story →</a></p>
-			</article>
-
-			<article class="story card" id="weathertunes">
-				<p class="meta">WeatherTunes · audio · <time datetime="2026-10-27">Oct 27, 2026</time></p>
-				<h2><a href="stories/phone-crackle.html">The song my phone couldn't play</a></h2>
-				<p>WeatherTunes crackled on my phone. Two fixes went after symptoms; the third stopped running the synths live at all.</p>
-				<p><a href="stories/phone-crackle.html">Read the story →</a></p>
-			</article>
-
-			<article class="story card" id="zigbee">
-				<p class="meta">home-assistant-config · team_lights.py · <time datetime="2026-10-23">Oct 23, 2026</time></p>
-				<h2><a href="stories/touchdown-flashes.html">Touchdown flashes vs. the Zigbee mesh</a></h2>
-				<p>Celebrating an Eagles touchdown on twelve Zigbee bulbs without flooding the mesh: hold the color, move only the brightness.</p>
-				<p><a href="stories/touchdown-flashes.html">Read the story →</a></p>
-			</article>
-
-			<article class="story card" id="commute">
-				<p class="meta">Good_Morning_Dashboard · FastAPI · <time datetime="2026-10-23">Oct 23, 2026</time></p>
-				<h2><a href="stories/missing-notification.html">A missing notification reads as "all good"</a></h2>
-				<p>SEPTA's API quirks, planning a two-line trip, and the rule that silence is never the answer.</p>
-				<p><a href="stories/missing-notification.html">Read the story →</a></p>
-			</article>
-
-			<article class="story card" id="stairs">
-				<p class="meta">home-assistant-config · basement.py · <time datetime="2026-10-23">Oct 23, 2026</time></p>
-				<h2><a href="stories/slow-stairs.html">My slowest trip up the stairs took 18.76 seconds</a></h2>
-				<p>Tuning which-way-are-you-going lighting on the basement stairs against real sensor history.</p>
-				<p><a href="stories/slow-stairs.html">Read the story →</a></p>
-			</article>
+		<section class="section" aria-labelledby="notes-h">
+			<h2 id="notes-h">Stories</h2>
+			<p>Short notes on bugs I hit and what I changed. Each one links to the commit.</p>
+			<ul class="note-list">
+				<li id="projector">
+					<h3><a href="stories/projector-interlock.html">The projector you must not unplug</a></h3>
+					<p>Hardware that can be damaged needs a safe default, even when it's less convenient.</p>
+					<p class="meta">home-assistant-config, <time datetime="2026-10-23">Oct 23, 2026</time></p>
+				</li>
+				<li id="commute">
+					<h3><a href="stories/missing-notification.html">A missing notification reads as "all good"</a></h3>
+					<p>For an alert, silence has to mean something.</p>
+					<p class="meta">Good_Morning_Dashboard, <time datetime="2026-10-23">Oct 23, 2026</time></p>
+				</li>
+				<li id="weathertunes">
+					<h3><a href="stories/phone-crackle.html">The song my phone couldn't play</a></h3>
+					<p>Profile before optimizing: the fix was removing the live work.</p>
+					<p class="meta">WeatherTunes, <time datetime="2026-10-27">Oct 27, 2026</time></p>
+				</li>
+				<li id="weather-music">
+					<h3><a href="stories/forecast-to-song.html">How a forecast becomes a song</a></h3>
+					<p>Test with typical input, not just the dramatic cases.</p>
+					<p class="meta">WeatherTunes, <time datetime="2026-10-31">Oct 31, 2026</time></p>
+				</li>
+				<li id="stairs">
+					<h3><a href="stories/slow-stairs.html">My slowest trip up the stairs took 18.76 seconds</a></h3>
+					<p>Tune thresholds against real data.</p>
+					<p class="meta">home-assistant-config, <time datetime="2026-10-23">Oct 23, 2026</time></p>
+				</li>
+				<li id="zigbee">
+					<h3><a href="stories/touchdown-flashes.html">Touchdown flashes vs. the Zigbee mesh</a></h3>
+					<p>A fun feature still has to fit the network it runs on.</p>
+					<p class="meta">home-assistant-config, <time datetime="2026-10-23">Oct 23, 2026</time></p>
+				</li>
+			</ul>
 		</section>
 
 		<section class="section">
@@ -138,7 +140,7 @@
 
 	<footer class="site-footer">
 		<div class="wrap">
-			<p>admin [at] mferet [dot] com · <a href="Matthew_Feret_Resume.pdf">Résumé</a> · <a href="https://github.com/MFeret11">GitHub</a> · <a href="https://www.linkedin.com/in/mferet/">LinkedIn</a> · <a href="https://soundcloud.com/mferet">SoundCloud</a></p>
+			<p class="footer-links"><span>admin [at] mferet [dot] com</span> <a href="Matthew_Feret_Resume.pdf">Résumé</a> <a href="https://github.com/MFeret11">GitHub</a> <a href="https://www.linkedin.com/in/mferet/">LinkedIn</a> <a href="https://soundcloud.com/mferet">SoundCloud</a></p>
 			<p class="fine">Hand-written HTML and CSS. The old version of this site used a UI framework until its CDN disappeared, so this one doesn't.</p>
 		</div>
 	</footer>

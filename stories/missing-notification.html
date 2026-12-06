@@ -20,17 +20,26 @@
 	<link rel="manifest" href="../images/favicon/manifest.json">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
-	<link rel="stylesheet" href="../styles.css?v=20261115">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+	<link rel="stylesheet" href="../styles.css?v=20261206">
 	<script>
+		// The lights fader (0 = movie mode, 100 = lights up), set before first paint.
+		// setLights() is shared with site.js; the curve skips the murky middle.
 		(function () {
-			var t;
-			try { t = localStorage.getItem("theme"); } catch (e) {}
-			if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-			document.documentElement.dataset.theme = t;
+			var r = document.documentElement, l = null, t;
+			r.className += " js";
+			window.setLights = function (v) {
+				var down = 100 - v;
+				r.style.setProperty("--mix", (down < 50 ? down * 0.5 : 75 + (down - 50) * 0.5) + "%");
+				r.style.setProperty("--flip", down >= 50 ? "100%" : "0%");
+				r.dataset.theme = down >= 50 ? "dark" : "light";
+			};
+			try { l = localStorage.getItem("lights"); t = localStorage.getItem("theme"); } catch (e) {}
+			if (l === null || isNaN(+l)) l = t ? (t === "dark" ? 0 : 100) : (matchMedia("(prefers-color-scheme: dark)").matches ? 0 : 100);
+			setLights(+l);
 		})();
 	</script>
-	<script defer src="../site.js?v=20261111"></script>
+	<script defer src="../site.js?v=20261206"></script>
 	<link rel="alternate" type="application/atom+xml" title="Matt Feret · Stories" href="../feed.xml">
 </head>
 <body>
@@ -46,50 +55,36 @@
 				<a href="../projects.html" aria-current="page">Stories</a>
 				<a href="../about.html">About</a>
 			</nav>
-			<button class="lights" type="button" aria-pressed="false"><span class="lights-track" aria-hidden="true"></span><span class="lights-label">Movie mode</span></button>
+			<label class="lights"><span class="lights-label">Lights</span><input type="range" min="0" max="100" step="5" value="100" aria-label="Room lights"></label>
 		</div>
 	</header>
 
 	<main id="main" class="wrap">
-		<article class="story">
+		<article class="story note">
 			<p class="eyebrow"><a href="../projects.html">Stories</a></p>
 			<h1>A missing notification reads as "all good"</h1>
-			<p class="meta">Good_Morning_Dashboard · FastAPI · <time datetime="2026-10-23">Oct 23, 2026</time></p>
-			<p>
-				Good Morning Dashboard tells my household when to leave for the train. SEPTA's API has character. The parameter for how many results you
-				want is <code>req3</code>; the one that looks right, <code>top</code>, is silently ignored. Delay text is free-form ("On time", "5 min",
-				"Cancelled", "Suspended", or something else entirely), and the code never treats text it can't parse as on time.
-			</p>
-			<p class="callout">
-				The design rule I'm proudest of: a push that doesn't arrive looks exactly like a push saying everything's fine. So every upstream has a
-				cache, stale data is served but flagged in the message, and if the check crashes outright, it still sends a "check failed" push. Silence is never the answer.
-			</p>
-			<p>
-				Transfers were the other fun part. When there's no direct train, it plans each leg separately and pairs them, picking the earliest
-				connection you can still make once live delays are counted. If no connection works at the usual station, it tries the other
-				Center City stations and says where to change instead.
-			</p>
-			<p>
-				The newest lesson came from a gap in that rule. The follow-up pushes stopped as soon as the first train left, which is exactly when the
-				connection becomes the risky part. SEPTA's trip planner stops listing a train once it leaves your station, so now the follow-ups read
-				its live delay from SEPTA's train positions instead and keep checking the connection until it leaves. Without GPS it can't know which
-				train my partner actually makes it to, so the push also lists the next trains whose connection clearly works.
-			</p>
-			<p>
-				I also wanted it to be a polite API client. Home Assistant asks for an update every 30 seconds, so answers under a minute old are now reused,
-				and nothing calls SEPTA outside commute hours. That took it from about 4,300 calls a weekday to about 1,500.
-			</p>
+			<p class="meta"><a href="https://github.com/MFeret11/Good_Morning_Dashboard">Good_Morning_Dashboard</a><span>Published <time datetime="2026-10-23">Oct 23, 2026</time></span><span>Rewritten <time datetime="2026-12-06">Dec 6, 2026</time></span></p>
+			<dl class="note-body">
+				<dt>What went wrong</dt>
+				<dd>A push that doesn't arrive looks exactly like a push saying everything's fine. Then I found a second silence: follow-up pushes stopped when the first train left, which is exactly when the connection becomes the risky part.</dd>
+				<dt>What I changed</dt>
+				<dd>Every data source has a cache, stale data is sent but flagged, and if the check crashes it still sends "Commute check failed". Follow-ups now read the first train's live position and keep checking until the connecting train leaves.</dd>
+				<dt>Why it's here</dt>
+				<dd>For an alert, silence has to mean something. The failure path gets designed as carefully as the happy one.</dd>
+			</dl>
+			<p class="note-proof">The code: <a href="https://github.com/MFeret11/Good_Morning_Dashboard/blob/8400bc5/app/afternoon_check.py#L317">the "check failed" push</a> and <a href="https://github.com/MFeret11/Good_Morning_Dashboard/commit/04ef03a">commit 04ef03a</a> (Follow the connection while on the first train).</p>
+			<p><a class="btn" href="../commute.html">Watch a commute</a></p>
 		</article>
 
 		<nav class="story-nav" aria-label="More stories">
-			<a href="../projects.html">← All stories</a>
-			<a href="slow-stairs.html">Next: My slowest trip up the stairs took 18.76 seconds →</a>
+			<a href="../projects.html">All stories</a>
+			<a href="slow-stairs.html">Next: My slowest trip up the stairs took 18.76 seconds</a>
 		</nav>
 	</main>
 
 	<footer class="site-footer">
 		<div class="wrap">
-			<p>admin [at] mferet [dot] com · <a href="../Matthew_Feret_Resume.pdf">Résumé</a> · <a href="https://github.com/MFeret11">GitHub</a> · <a href="https://www.linkedin.com/in/mferet/">LinkedIn</a> · <a href="https://soundcloud.com/mferet">SoundCloud</a></p>
+			<p class="footer-links"><span>admin [at] mferet [dot] com</span> <a href="../Matthew_Feret_Resume.pdf">Résumé</a> <a href="https://github.com/MFeret11">GitHub</a> <a href="https://www.linkedin.com/in/mferet/">LinkedIn</a> <a href="https://soundcloud.com/mferet">SoundCloud</a></p>
 			<p class="fine">Hand-written HTML and CSS. The old version of this site used a UI framework until its CDN disappeared, so this one doesn't.</p>
 		</div>
 	</footer>

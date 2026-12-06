@@ -20,17 +20,26 @@
 	<link rel="manifest" href="../images/favicon/manifest.json">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
-	<link rel="stylesheet" href="../styles.css?v=20261115">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+	<link rel="stylesheet" href="../styles.css?v=20261206">
 	<script>
+		// The lights fader (0 = movie mode, 100 = lights up), set before first paint.
+		// setLights() is shared with site.js; the curve skips the murky middle.
 		(function () {
-			var t;
-			try { t = localStorage.getItem("theme"); } catch (e) {}
-			if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-			document.documentElement.dataset.theme = t;
+			var r = document.documentElement, l = null, t;
+			r.className += " js";
+			window.setLights = function (v) {
+				var down = 100 - v;
+				r.style.setProperty("--mix", (down < 50 ? down * 0.5 : 75 + (down - 50) * 0.5) + "%");
+				r.style.setProperty("--flip", down >= 50 ? "100%" : "0%");
+				r.dataset.theme = down >= 50 ? "dark" : "light";
+			};
+			try { l = localStorage.getItem("lights"); t = localStorage.getItem("theme"); } catch (e) {}
+			if (l === null || isNaN(+l)) l = t ? (t === "dark" ? 0 : 100) : (matchMedia("(prefers-color-scheme: dark)").matches ? 0 : 100);
+			setLights(+l);
 		})();
 	</script>
-	<script defer src="../site.js?v=20261111"></script>
+	<script defer src="../site.js?v=20261206"></script>
 	<link rel="alternate" type="application/atom+xml" title="Matt Feret · Stories" href="../feed.xml">
 </head>
 <body>
@@ -46,41 +55,36 @@
 				<a href="../projects.html" aria-current="page">Stories</a>
 				<a href="../about.html">About</a>
 			</nav>
-			<button class="lights" type="button" aria-pressed="false"><span class="lights-track" aria-hidden="true"></span><span class="lights-label">Movie mode</span></button>
+			<label class="lights"><span class="lights-label">Lights</span><input type="range" min="0" max="100" step="5" value="100" aria-label="Room lights"></label>
 		</div>
 	</header>
 
 	<main id="main" class="wrap">
-		<article class="story">
+		<article class="story note">
 			<p class="eyebrow"><a href="../projects.html">Stories</a></p>
 			<h1>My slowest trip up the stairs took 18.76 seconds</h1>
-			<p class="meta">home-assistant-config · basement.py · <time datetime="2026-10-23">Oct 23, 2026</time></p>
-			<p>
-				The basement lights know which way you're going on the stairs. The door opens, then the motion sensor at the bottom trips within
-				18 seconds: someone's coming down. Motion at the bottom, then the door: someone's leaving, so the lights can turn off behind them.
-			</p>
-			<p>
-				The "leaving" window was 18 seconds too, until the sensor history showed a real, slow, deliberate climb of 18.76 seconds that didn't
-				count. The window is 25 seconds now. Leaving also gets a 20-second grace period that any new motion cancels, so nobody gets blacked out
-				while they're still downstairs. And if someone leaves the door open, closing it soon after motion counts as leaving too.
-			</p>
-			<p>
-				That left one gap: someone sitting still. The stairs sensor can't see the couch, so if one person left while another stayed to watch,
-				the lights went out on them. An mmWave presence sensor now watches the room, and a walk-out is cancelled while it still sees someone.
-				If that sensor goes offline, it counts as empty, so the house falls back to the door and stairs logic, and a broken sensor can't keep the lights on.
-			</p>
-			<p>Calibrating against real sensor data beats guessing, even when the test subject is me.</p>
+			<p class="meta"><a href="https://github.com/MFeret11/home-assistant-config">home-assistant-config</a><span>Published <time datetime="2026-10-23">Oct 23, 2026</time></span><span>Rewritten <time datetime="2026-12-06">Dec 6, 2026</time></span></p>
+			<dl class="note-body">
+				<dt>What went wrong</dt>
+				<dd>The basement lights decide you're leaving when motion at the bottom of the stairs is followed by the door within 18 seconds. Sensor history showed one of my own trips up took 18.76 seconds, so it didn't count, and the lights stayed on behind me.</dd>
+				<dt>What I changed</dt>
+				<dd>The window is 25 seconds now, set from the real data instead of a guess. That left one gap the stairs sensor couldn't see: someone sitting still on the couch while another person left. An mmWave presence sensor now cancels the walk-out shutoff while it still sees someone.</dd>
+				<dt>Why it's here</dt>
+				<dd>Tune thresholds against real data, and plan for what each sensor can't see.</dd>
+			</dl>
+			<p class="note-proof">The code: <a href="https://github.com/MFeret11/home-assistant-config/blob/3d3e508/pyscript/basement.py#L151">EXIT_WINDOW_S in basement.py</a> and <a href="https://github.com/MFeret11/home-assistant-config/commit/8cab0de">commit 8cab0de</a> (Use the theater mmWave sensor for basement presence).</p>
+			<p><a class="btn" href="../basement.html">Try it in the simulator</a></p>
 		</article>
 
 		<nav class="story-nav" aria-label="More stories">
-			<a href="../projects.html">← All stories</a>
-			<a href="projector-interlock.html">Next: The projector you must not unplug →</a>
+			<a href="../projects.html">All stories</a>
+			<a href="projector-interlock.html">Next: The projector you must not unplug</a>
 		</nav>
 	</main>
 
 	<footer class="site-footer">
 		<div class="wrap">
-			<p>admin [at] mferet [dot] com · <a href="../Matthew_Feret_Resume.pdf">Résumé</a> · <a href="https://github.com/MFeret11">GitHub</a> · <a href="https://www.linkedin.com/in/mferet/">LinkedIn</a> · <a href="https://soundcloud.com/mferet">SoundCloud</a></p>
+			<p class="footer-links"><span>admin [at] mferet [dot] com</span> <a href="../Matthew_Feret_Resume.pdf">Résumé</a> <a href="https://github.com/MFeret11">GitHub</a> <a href="https://www.linkedin.com/in/mferet/">LinkedIn</a> <a href="https://soundcloud.com/mferet">SoundCloud</a></p>
 			<p class="fine">Hand-written HTML and CSS. The old version of this site used a UI framework until its CDN disappeared, so this one doesn't.</p>
 		</div>
 	</footer>

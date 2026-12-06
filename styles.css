@@ -1,52 +1,64 @@
 /* ---------- Theme tokens ----------
-   Light = "Daily Driver", dark = "Movie mode" (bias lights only). */
+   The whole site sits on one dimmer, like the basement theater.
+   --mix runs from 0% (lights up, "Daily Driver") to 100% (lights down, "Movie mode");
+   every surface color is a blend of its day and night value at that point.
+   --flip is 0% or 100%: text and buttons switch at the halfway mark so they
+   always keep their contrast. site.js sets both from the header fader; the
+   inline script in each <head> sets them before first paint. */
 :root {
-  --bg: #f6f2ea;
-  --surface: #ffffff;
-  --surface-2: #efe9df;
-  --text: #1c1a24;
-  --muted: #5c5869;
-  --border: #e3dcd0;
-  --accent: #5b2fd6;
-  --accent-2: #0277bd;
-  --accent-soft: rgba(91, 47, 214, 0.1);
-  --glow: 0 1px 2px rgba(28, 26, 36, 0.06), 0 8px 24px rgba(28, 26, 36, 0.06);
+  /* day (lights up): cool daylight walls */
+  --day-bg: #eef1f2;
+  --day-surface: #fbfcfc;
+  --day-surface-2: #e2e7e9;
+  --day-border: #cdd5d9;
+  --day-text: #15191c;
+  --day-muted: #4f5960;
+  --day-accent: #0a7428;
+  /* night (lights down): a dark room lit from behind the screen */
+  --night-bg: #0d1013;
+  --night-surface: #161a1f;
+  --night-surface-2: #1e242a;
+  --night-border: #2a3138;
+  --night-text: #e7ebee;
+  --night-muted: #9ba5ad;
+  --night-accent: #2ccb4c; /* Kelly green, rgb(0,170,35), lifted for a dark room */
+
+  --mix: 0%;
+  --flip: 0%;
+
+  --bg: color-mix(in oklab, var(--night-bg) var(--mix), var(--day-bg));
+  --surface: color-mix(in oklab, var(--night-surface) var(--mix), var(--day-surface));
+  --surface-2: color-mix(in oklab, var(--night-surface-2) var(--mix), var(--day-surface-2));
+  --border: color-mix(in oklab, var(--night-border) var(--mix), var(--day-border));
+  --text: color-mix(in oklab, var(--night-text) var(--flip), var(--day-text));
+  --muted: color-mix(in oklab, var(--night-muted) var(--flip), var(--day-muted));
+  --accent: color-mix(in oklab, var(--night-accent) var(--flip), var(--day-accent));
+  --on-accent: color-mix(in oklab, #0d1013 var(--flip), #ffffff);
+  --accent-2: var(--accent);
+  --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
+  --glow: none;
   --green: #00aa23;
-  --radius: 14px;
-  --font-display: "Space Grotesk", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 6px;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-ui: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0c0a12;
-    --surface: #16131e;
-    --surface-2: #1e1a29;
-    --text: #ece9f5;
-    --muted: #a6a1b8;
-    --border: #2b2639;
-    --accent: #a78bfa;
-    --accent-2: #4fc3f7;
-    --accent-soft: rgba(167, 139, 250, 0.12);
-    --glow: 0 0 0 1px rgba(167, 139, 250, 0.08), 0 0 36px rgba(124, 77, 255, 0.18);
-    color-scheme: dark;
-  }
+/* Lights down. data-theme is set by the head script; the media query covers no-JS. */
+:root[data-theme="dark"] {
+  --mix: 100%;
+  --flip: 100%;
+  color-scheme: dark;
 }
 
-:root[data-theme="dark"] {
-  --bg: #0c0a12;
-  --surface: #16131e;
-  --surface-2: #1e1a29;
-  --text: #ece9f5;
-  --muted: #a6a1b8;
-  --border: #2b2639;
-  --accent: #a78bfa;
-  --accent-2: #4fc3f7;
-  --accent-soft: rgba(167, 139, 250, 0.12);
-  --glow: 0 0 0 1px rgba(167, 139, 250, 0.08), 0 0 36px rgba(124, 77, 255, 0.18);
-  color-scheme: dark;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --mix: 100%;
+    --flip: 100%;
+    color-scheme: dark;
+  }
 }
 
 /* ---------- Base ---------- */
@@ -64,8 +76,25 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 16px/1.65 var(--font-body);
-  transition: background-color 0.6s ease, color 0.6s ease;
+  font: 400 1.125rem/1.6 var(--font-body);
+  font-optical-sizing: auto;
+}
+
+/* Bias lighting: as the lights come down, a soft glow rises around the edges
+   of the page, like the LED strip behind the theater screen. Static, no motion. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  box-shadow: inset 0 0 120px 10px rgba(150, 175, 205, 0.16);
+  opacity: calc(var(--mix) / 100%);
+}
+
+@supports not (opacity: calc(50% / 100%)) {
+  body::before { opacity: 0; }
+  :root[data-theme="dark"] body::before { opacity: 1; }
 }
 
 img,
@@ -86,24 +115,25 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   margin: 0 0 0.5em;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.2rem, 5.5vw, 3.4rem);
+  font-size: clamp(2.4rem, 6vw, 3.75rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 h2 {
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  font-weight: 700;
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  font-weight: 650;
 }
 
 h3 {
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   font-weight: 600;
 }
 
@@ -124,7 +154,7 @@ code {
 }
 
 .wrap {
-  max-width: 980px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 0 16px;
 }
@@ -177,7 +207,8 @@ code {
   text-decoration: none;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
 }
 
 .brand .logo {
@@ -199,67 +230,96 @@ code {
 .site-nav a {
   color: var(--muted);
   text-decoration: none;
-  font-weight: 500;
-  font-size: 0.95rem;
+  font: 500 0.95rem var(--font-ui);
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 
 .site-nav a:hover {
   color: var(--text);
-  background: var(--accent-soft);
 }
 
+/* The current page is the one with its light on. */
 .site-nav a[aria-current="page"] {
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  border-radius: 0;
 }
 
-/* Movie-mode switch */
+/* The lights fader: a slide dimmer for the whole page (wired in site.js).
+   Without JS it stays a plain button that does nothing, so it's hidden. */
 .lights {
-  display: inline-flex;
+  display: none;
   align-items: center;
-  gap: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font: 500 0.85rem var(--font-body);
-  padding: 6px 12px 6px 8px;
-  border-radius: 999px;
+  gap: 10px;
+  font: 500 0.85rem var(--font-ui);
+  color: var(--muted);
+}
+
+.js .lights {
+  display: inline-flex;
+}
+
+.lights-label {
+  min-width: 5.6em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.lights input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 104px;
+  height: 28px;
+  margin: 0;
+  background: transparent;
   cursor: pointer;
 }
 
-.lights-track {
-  width: 30px;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--surface-2);
+/* The slot the cap rides in. */
+.lights input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--night-surface-2), #f3f0e4);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.lights input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--night-surface-2), #f3f0e4);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* The cap: a ribbed fader knob, like a synth or a wall dimmer. */
+.lights input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 24px;
+  margin-top: -9px;
+  border-radius: 3px;
   border: 1px solid var(--border);
-  position: relative;
-  transition: background 0.3s;
+  background:
+    linear-gradient(var(--accent), var(--accent)) center / 8px 2px no-repeat,
+    var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
-.lights-track::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #f5b942;
-  box-shadow: 0 0 8px #f5b942;
-  transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+.lights input::-moz-range-thumb {
+  width: 14px;
+  height: 24px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background:
+    linear-gradient(var(--accent), var(--accent)) center / 8px 2px no-repeat,
+    var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
-.lights[aria-pressed="true"] .lights-track {
-  background: #241c3d;
-}
-
-.lights[aria-pressed="true"] .lights-track::after {
-  transform: translateX(12px);
-  background: #a78bfa;
-  box-shadow: 0 0 10px #7c4dff;
+.lights input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 /* Phones and tablets: one row. The links become a strip you can swipe sideways (the logo
@@ -304,9 +364,12 @@ code {
   .lights-label {
     display: none;
   }
+  .lights input {
+    width: 76px;
+  }
 }
 
-@media (min-width: 481px) and (max-width: 900px) {
+@media (min-width: 560px) and (max-width: 900px) {
   .has-menu .lights-label {
     display: inline;
   }
@@ -321,9 +384,9 @@ code {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font: 500 0.85rem var(--font-body);
+  font: 500 0.85rem var(--font-ui);
   padding: 6px 12px 6px 10px;
-  border-radius: 999px;
+  border-radius: 4px;
   cursor: pointer;
 }
 
@@ -398,28 +461,25 @@ main.wrap {
   margin-top: 56px;
 }
 
+/* A small label over a heading, set in sentence case. Used on inner pages only. */
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 0.9rem var(--font-ui);
   color: var(--accent);
-  margin-bottom: 0.6em;
+  margin-bottom: 0.5em;
 }
 
 .lede {
-  font-size: 1.2rem;
+  font-size: 1.3rem;
+  line-height: 1.55;
   color: var(--muted);
-  max-width: 40em;
+  max-width: 34em;
 }
 
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--glow);
   padding: 24px;
-  transition: background-color 0.6s, border-color 0.6s, box-shadow 0.6s;
 }
 
 .grid {
@@ -440,11 +500,6 @@ a.card {
 
 a.card:hover {
   border-color: var(--accent);
-  transform: translateY(-2px);
-}
-
-a.card {
-  transition: transform 0.2s ease, border-color 0.2s, background-color 0.6s, box-shadow 0.6s;
 }
 
 .card h3 {
@@ -457,7 +512,7 @@ a.card {
 
 .go {
   color: var(--accent);
-  font-weight: 600;
+  font: 600 1rem var(--font-ui);
 }
 
 .btn {
@@ -465,14 +520,13 @@ a.card {
   align-items: center;
   gap: 8px;
   padding: 10px 18px;
-  border-radius: 10px;
-  font-weight: 600;
+  border-radius: 4px;
   text-decoration: none;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
-  font: 600 0.95rem var(--font-body);
+  font: 600 0.95rem var(--font-ui);
 }
 
 .btn:hover {
@@ -483,20 +537,11 @@ a.card {
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
-}
-
-:root[data-theme="dark"] .btn.primary {
-  color: #120c24;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .btn.primary {
-    color: #120c24;
-  }
+  color: var(--on-accent);
 }
 
 .btn.primary:hover {
+  color: var(--on-accent);
   filter: brightness(1.08);
 }
 
@@ -510,120 +555,193 @@ a.card {
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px 14px;
   margin: 0 0 12px;
   padding: 0;
   list-style: none;
-}
-
-.tags li {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  font: 500 0.85rem var(--font-ui);
+  color: var(--muted);
 }
 
 /* ---------- Home ---------- */
 .hero {
   display: grid;
-  gap: 32px;
-  grid-template-columns: 1.3fr 1fr;
-  align-items: center;
+  gap: 40px;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: end;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--border);
 }
 
-.hero h1 .wave {
-  display: inline-block;
+.hero h1 {
+  font-size: clamp(2.8rem, 7.5vw, 5.2rem);
+  font-stretch: 88%;
+  line-height: 1;
+  letter-spacing: -0.022em;
+  margin-bottom: 0.4em;
+}
+
+.hello {
+  font: 500 1.15rem var(--font-ui);
+  color: var(--muted);
+  margin-bottom: 0.6em;
 }
 
 .hero-art {
   margin: 0;
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: var(--glow);
-  border: 1px solid var(--border);
-  aspect-ratio: 4 / 3;
-  position: relative;
-  background: #0c0a12;
 }
 
 .hero-art img {
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   display: block;
-  transition: filter 0.8s ease;
+  border-radius: var(--radius);
+  background: var(--night-bg);
+  filter: brightness(calc(1 - var(--mix) / 350%));
 }
 
 .hero-art figcaption {
-  position: absolute;
-  left: 12px;
-  bottom: 10px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: #fff;
-  text-shadow: 0 1px 3px #000;
-}
-
-:root[data-theme="dark"] .hero-art img {
-  filter: brightness(0.75);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .hero-art img {
-    filter: brightness(0.75);
-  }
+  margin-top: 8px;
+  font: 400 0.9rem var(--font-ui);
+  color: var(--muted);
 }
 
 @media (max-width: 760px) {
   .hero {
     grid-template-columns: 1fr;
+    gap: 24px;
   }
 }
 
-/* Home: the three demos, each with a still of what you'll find there. */
-.card.shot {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  overflow: hidden;
+/* Home: projects. The first one is featured large; the rest are rows of
+   still + text, so a new project is one more <article class="build">. */
+.home-h2 {
+  margin: 0 0 24px;
 }
 
-.shot img {
+.builds {
+  margin-top: 48px;
+}
+
+.build {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 32px;
+  align-items: center;
+  padding: 32px 0;
+  border-top: 1px solid var(--border);
+}
+
+.build:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.build-shot {
+  display: block;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.build-shot img {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border-bottom: 1px solid var(--border);
   background: var(--surface-2);
-  transition: filter 0.8s ease;
+  filter: brightness(calc(1 - var(--mix) / 300%));
 }
 
-.shot-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 20px 24px 24px;
+.build h3 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-stretch: 90%;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.3em;
 }
 
-.shot-body .go {
-  margin-top: auto;
-  margin-bottom: 0;
+.build h3 a {
+  color: inherit;
+  text-decoration: none;
 }
 
-.grid + .grid {
-  margin-top: 20px;
+.build h3 a:hover {
+  color: var(--accent);
 }
 
-:root[data-theme="dark"] .shot img {
-  filter: brightness(0.82);
+.build p {
+  max-width: 34em;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .shot img {
-    filter: brightness(0.82);
+.build .actions {
+  margin-top: 16px;
+}
+
+/* The featured project spans the page with its still on top-left, larger. */
+.build.featured {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.build.featured h3 {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+}
+
+@media (max-width: 760px) {
+  .build,
+  .build.featured {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* Home: writing and off-the-clock, side by side, as plain text. */
+.home-more {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 48px;
+  margin-top: 56px;
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+}
+
+.home-more h2 {
+  font-size: 1.5rem;
+}
+
+.story-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+}
+
+.story-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.story-list a {
+  font: 600 1.1rem/1.3 var(--font-ui);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.story-list a:hover {
+  color: var(--accent);
+}
+
+.story-list span {
+  display: block;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .home-more {
+    grid-template-columns: 1fr;
+    gap: 32px;
   }
 }
 
@@ -647,10 +765,85 @@ a.card {
 }
 
 .story .meta {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
   color: var(--muted);
   margin-bottom: 8px;
+}
+
+/* A story is a short note: what went wrong, what I changed, why it's here,
+   then the commit that proves it. */
+.note-body {
+  margin: 0 0 24px;
+}
+
+.note-body dt {
+  font: 650 1.05rem var(--font-ui);
+  margin-top: 20px;
+}
+
+.note-body dt:first-child {
+  margin-top: 0;
+}
+
+.note-body dd {
+  margin: 4px 0 0;
+}
+
+.note-body dt:last-of-type,
+.note-body dd:last-of-type {
+  color: var(--accent);
+}
+
+.note-body dd:last-of-type {
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+
+.note-proof {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+/* Stories index on projects.html: one row per note. */
+.note-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: 44em;
+}
+
+.note-list li {
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+}
+
+.note-list h3 {
+  margin: 0 0 4px;
+}
+
+.note-list h3 a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.note-list h3 a:hover {
+  color: var(--accent);
+}
+
+.note-list p {
+  margin: 0;
+}
+
+.note-list .meta {
+  font: 0.9rem var(--font-ui);
+  color: var(--muted);
+  margin-top: 4px;
 }
 
 .story h2 a {
@@ -820,6 +1013,13 @@ a.card {
 
 .site-footer p {
   margin: 0 0 6px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-family: var(--font-ui);
 }
 
 .site-footer .fine {
@@ -1639,7 +1839,7 @@ a.card {
 
 .k-card .k-h1 {
   margin: 0 0 1cqi;
-  font: 700 5.4cqi/1.15 var(--font-body);
+  font: 700 5.4cqi/1.15 var(--font-ui);
   color: inherit;
 }
 
@@ -1805,7 +2005,7 @@ a.card {
   border-radius: 999px;
   background: var(--surface);
   color: var(--muted);
-  font: 600 0.75rem var(--font-body);
+  font: 600 0.75rem var(--font-ui);
   cursor: pointer;
 }
 

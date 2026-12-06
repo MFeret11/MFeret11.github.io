@@ -13,7 +13,7 @@
 		<id>https://mferet.com/stories/forecast-to-song.html</id>
 		<published>2026-10-31T12:00:00Z</published>
 		<updated>2026-10-31T12:00:00Z</updated>
-		<summary>How WeatherTunes maps an hourly forecast onto scale, key, tempo and instruments, and keeps it all in tune.</summary>
+		<summary>Everyday weather all sounded alike, until the cut-offs moved to where ordinary days actually fall.</summary>
 	</entry>
 	<entry>
 		<title>The song my phone couldn&#x27;t play</title>
@@ -53,6 +53,6 @@
 		<id>https://mferet.com/stories/missing-notification.html</id>
 		<published>2026-10-23T12:00:00Z</published>
 		<updated>2026-10-23T12:00:00Z</updated>
-		<summary>SEPTA's API quirks, planning a two-line trip, and the rule that silence is never the answer.</summary>
+		<summary>For an alert, silence has to mean something: the check-failed push and follow-ups that last until the connection leaves.</summary>
 	</entry>
 </feed>

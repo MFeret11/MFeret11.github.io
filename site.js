@@ -1,34 +1,50 @@
-// Movie-mode switch: dark theme = "bias lights only".
-// The inline script in each <head> sets data-theme before first paint;
-// this wires up the button and remembers the choice.
+// The lights fader: one slide dimmer for the whole page, like the basement theater.
+// 100 is lights up ("Daily Driver"), 0 is movie mode. The inline script in each
+// <head> defines setLights() and applies the saved level before first paint;
+// this wires up the slider, saves the level, and fires "themechange" when the
+// page crosses from light to dark or back.
 (function () {
   var root = document.documentElement;
-  var btn = document.querySelector(".lights");
-  if (!btn) return;
+  var input = document.querySelector(".lights input");
+  if (!input || !window.setLights) return;
+  var label = document.querySelector(".lights-label");
 
-  function current() {
-    return root.dataset.theme === "dark" ? "dark" : "light";
+  var level = 100;
+  try {
+    var saved = localStorage.getItem("lights");
+    if (saved !== null && !isNaN(+saved)) level = +saved;
+    else level = root.dataset.theme === "dark" ? 0 : 100;
+  } catch (e) {
+    level = root.dataset.theme === "dark" ? 0 : 100;
   }
 
-  function sync() {
-    var dark = current() === "dark";
-    btn.setAttribute("aria-pressed", String(dark));
-    btn.title = dark ? "Lights up (Daily Driver)" : "Movie mode: dim the lights";
+  function describe(v) {
+    return v === 0 ? "Movie mode" : "Lights " + v + "%";
   }
 
-  btn.addEventListener("click", function () {
-    var next = current() === "dark" ? "light" : "dark";
-    root.dataset.theme = next;
+  function show(v) {
+    input.value = v;
+    input.setAttribute("aria-valuetext", describe(v));
+    if (label) label.textContent = describe(v);
+  }
+
+  input.addEventListener("input", function () {
+    var v = +input.value;
+    var before = root.dataset.theme;
+    setLights(v);
+    show(v);
     try {
-      localStorage.setItem("theme", next);
+      localStorage.setItem("lights", String(v));
+      localStorage.setItem("theme", root.dataset.theme); // WeatherTunes reads this
     } catch (e) {
-      /* private mode: the choice just won't persist */
+      /* private mode: the level just won't persist */
     }
-    sync();
-    document.dispatchEvent(new CustomEvent("themechange", { detail: next }));
+    if (root.dataset.theme !== before) {
+      document.dispatchEvent(new CustomEvent("themechange", { detail: root.dataset.theme }));
+    }
   });
 
-  sync();
+  show(level);
 })();
 
 // Phones: the links sit behind a Menu button, so every page is one tap away.
