@@ -84,7 +84,11 @@
 
 			<article class="build featured">
 				<a class="build-shot" href="https://mferet.com/WeatherTunes/" tabindex="-1" aria-hidden="true">
-					<img src="images/home/weathertunes.jpg" alt="" width="960" height="540">
+					<picture>
+						<!-- Phones get a closer crop (cover, title and Play), so it's still readable. -->
+						<source media="(max-width: 760px)" srcset="images/home/weathertunes-phone.jpg">
+						<img src="images/home/weathertunes.jpg" alt="" width="960" height="540">
+					</picture>
 				</a>
 				<div>
 					<h3><a href="https://mferet.com/WeatherTunes/">WeatherTunes</a></h3>

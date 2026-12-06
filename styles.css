@@ -646,6 +646,8 @@ a.card:hover {
   border: 1px solid var(--border);
 }
 
+.build-shot picture { display: block; }
+
 .build-shot img {
   display: block;
   width: 100%;
