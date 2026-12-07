@@ -106,6 +106,7 @@
   S = freshState();
   var FULL = { motion: true, mmwave: true };
   var GEAR = FULL; // sensors installed right now; chapters 1 and 2 start with fewer
+  var MAX_DARK = 0.72; // the darkness overlay's opacity with every light off
   var T = { door: -1e9, motionStart: -1e9, motionClear: -1e9 }; // sim seconds
   var direction = "none";
 
@@ -696,7 +697,9 @@
     var screenOn = S.rx && S.projector === "on" && S.mode;
     var loading = screenOn && S.media === "loading";
     var ambient = Math.max(roomMax * 0.95, S.dimmer > 0 && S.dimmer < 0.1 ? 0.24 : dimV * 0.75, stairV * 0.12, S.door ? 0.08 : 0, S.bias ? 0.1 : 0);
-    var darkness = Math.min(0.9, Math.max(0.05, 0.9 * (1 - ambient)));
+    // Capped below black: with every light off the room should still read as a room
+    // (the stairs, the screen, the couch), not an empty box that looks unloaded.
+    var darkness = Math.min(MAX_DARK, Math.max(0.05, MAX_DARK * (1 - ambient)));
     $("dark").setAttribute("opacity", darkness.toFixed(3));
     $("bias").setAttribute("opacity", S.bias ? "0.6" : "0");
     $("beam").setAttribute("opacity", screenOn ? "0.12" : "0");

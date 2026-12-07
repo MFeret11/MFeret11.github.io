@@ -364,6 +364,8 @@ code {
   .lights-label {
     display: none;
   }
+  /* The label is hidden here for room; a bulb says what the slider is. */
+  .lights::before { content: ""; flex: none; width: 15px; height: 15px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 21h6v-1.5H9V21zm3-19a7 7 0 0 0-4 12.74V17.5h8v-2.76A7 7 0 0 0 12 2z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 21h6v-1.5H9V21zm3-19a7 7 0 0 0-4 12.74V17.5h8v-2.76A7 7 0 0 0 12 2z'/%3E%3C/svg%3E") center / contain no-repeat; }
   .lights input {
     width: 76px;
   }
@@ -372,6 +374,9 @@ code {
 @media (min-width: 560px) and (max-width: 900px) {
   .has-menu .lights-label {
     display: inline;
+  }
+  .has-menu .lights::before {
+    display: none;
   }
 }
 
