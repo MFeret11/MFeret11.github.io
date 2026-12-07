@@ -1560,9 +1560,7 @@ a.card:hover {
 
 .ch-num {
   margin: 0 0 4px;
-  font: 600 0.8rem var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 600 0.9rem var(--font-ui);
   color: var(--accent);
 }
 
@@ -1587,9 +1585,7 @@ a.card:hover {
 
 .step .try {
   margin: 18px 0 8px;
-  font: 600 0.8rem var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 0.9rem var(--font-ui);
   color: var(--muted);
 }
 
@@ -1840,9 +1836,7 @@ a.card:hover {
 .cm-stage figcaption {
   margin-top: 8px;
   text-align: center;
-  font: 600 0.72rem var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 0.82rem var(--font-ui);
   color: var(--muted);
 }
 
@@ -2043,9 +2037,7 @@ a.card:hover {
 
 .tp-title {
   margin: 0;
-  font: 600 0.75rem var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 0.85rem var(--font-ui);
   color: var(--muted);
 }
 
