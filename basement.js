@@ -1371,8 +1371,72 @@
   ];
   var step = 0;
 
+  // ---------- the intro ----------
+  // The one thing on the page that plays without a click: on the "Why" step, the first
+  // time the room scrolls into view, someone walks down and starts a movie (the pause
+  // glow is left for chapter 3). It plays once, never loops, ends on the movie playing,
+  // and can be stopped.
+  // Visitors who ask for reduced motion get the button instead.
+  var INTRO = [
+    ["Someone opens the stair door…", walkDown],
+    ["Door, then motion: someone's arriving, so the lights come on.", 1800],
+    ["One button on the remote starts a movie.", function () { return play("movie"); }],
+    ["Something's playing, so the lights go dark.", 2600]
+  ];
+  var introPlayed = false;
+  var introOn = false;
+
+  function introUI(text, btn) {
+    $("intro").hidden = step !== 0;
+    $("intro-cap").textContent = text;
+    $("intro-cap").hidden = !text;
+    $("intro-btn").textContent = btn;
+  }
+
+  async function playIntro() {
+    introPlayed = true;
+    introOn = true;
+    reset();
+    var e = epoch;
+    for (var i = 0; i < INTRO.length; i++) {
+      introUI(INTRO[i][0], "■ Stop");
+      var act = INTRO[i][1];
+      await (typeof act === "number" ? realSleep(act) : act());
+      if (e !== epoch) return;
+    }
+    introOn = false;
+    introUI("", "↻ Replay");
+  }
+
+  function stopIntro() {
+    introOn = false;
+    reset();
+    introUI("", "▶ Play intro");
+  }
+
+  $("intro-btn").addEventListener("click", function () {
+    if (introOn) stopIntro();
+    else playIntro();
+  });
+
+  if (!REDUCED && "IntersectionObserver" in window) {
+    var seen = new IntersectionObserver(
+      function (entries) {
+        if (!entries[0].isIntersecting) return;
+        seen.disconnect();
+        if (step === 0 && !introPlayed) setTimeout(function () {
+          if (step === 0 && !introPlayed) playIntro();
+        }, 600);
+      },
+      { threshold: 0.6 }
+    );
+    seen.observe(roomEl);
+  }
+
   function goTo(n, fromClick) {
     step = n;
+    introOn = false;
+    if ($("intro")) introUI("", introPlayed ? "↻ Replay" : "▶ Play intro");
     running = 0; // a step cut off mid-play never finishes, so don't wait for it
     steps.forEach(function (s) {
       s.hidden = parseInt(s.dataset.step, 10) !== n;

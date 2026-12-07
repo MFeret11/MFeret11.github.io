@@ -1214,6 +1214,62 @@ a.card:hover {
   position: relative;
 }
 
+/* The intro's caption and its Stop / Replay button, over the bottom of the room */
+.intro {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+.intro[hidden] {
+  display: none;
+}
+.intro-cap {
+  margin: 0;
+  max-width: 34ch;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(17, 15, 24, 0.82);
+  color: #f1eefb;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.intro-cap[hidden] {
+  display: none;
+}
+.intro-btn {
+  margin-left: auto;
+  pointer-events: auto;
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(17, 15, 24, 0.82);
+  color: #f1eefb;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.intro-btn:hover,
+.intro-btn:focus-visible {
+  border-color: #2ccb4c;
+}
+@media (max-width: 600px) {
+  .intro {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+  }
+  .intro-cap {
+    font-size: 0.78rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rule.fresh {
     animation: none;
