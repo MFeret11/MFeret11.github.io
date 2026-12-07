@@ -705,6 +705,27 @@ a.card:hover {
 }
 
 /* Home: writing and off-the-clock, side by side, as plain text. */
+/* Home: "In progress", a short list under the projects. Keep the date current. */
+.in-progress {
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.in-progress h3 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+}
+
+.wip-date {
+  margin-left: 8px;
+  font: 500 0.9rem var(--font-ui);
+  color: var(--muted);
+}
+
+.in-progress .story-list {
+  max-width: 62ch;
+}
+
 .home-more {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
