@@ -1329,22 +1329,29 @@
         : MODES[S.mode].app;
   }
 
+  // Runs one "Try it" step. The autoplay calls this too.
+  var runGen = 0; // bumped when the step changes, so a cut-off step doesn't count itself down later
+  async function runTask(id) {
+    var t = TASKS[id];
+    if (!t.ok()) return;
+    var e = epoch;
+    var g = runGen;
+    running++;
+    var job = t.run();
+    render();
+    try {
+      await job;
+    } finally {
+      if (g === runGen) running--;
+    }
+    if (e === epoch || t.resets) done[id] = t.finished ? t.finished() : true; // tasks that start with their own reset still count
+    render();
+  }
+
   document.querySelectorAll("[data-task]").forEach(function (b) {
-    b.addEventListener("click", async function () {
-      var id = b.dataset.task;
-      var t = TASKS[id];
-      if (!t.ok()) return;
-      var e = epoch;
-      running++;
-      var job = t.run();
-      render();
-      try {
-        await job;
-      } finally {
-        running--;
-      }
-      if (e === epoch || t.resets) done[id] = t.finished ? t.finished() : true; // tasks that start with their own reset still count
-      render();
+    b.addEventListener("click", function () {
+      if (touring) stopTour(false); // the visitor took over
+      runTask(b.dataset.task);
     });
   });
 
@@ -1371,52 +1378,106 @@
   ];
   var step = 0;
 
-  // ---------- the intro ----------
-  // The one thing on the page that plays without a click: on the "Why" step, the first
-  // time the room scrolls into view, someone walks down and starts a movie (the pause
-  // glow is left for chapter 3). It plays once, never loops, ends on the movie playing,
-  // and can be stopped.
-  // Visitors who ask for reduced motion get the button instead.
+  // ---------- autoplay ----------
+  // The one thing on the page that plays without a click. The first time the room scrolls
+  // into view, it plays the whole story: the intro (someone walks down and starts a movie),
+  // then each chapter's "Try it" steps in order, with a caption over the room for each beat,
+  // and stops on "What I learned". It never loops. Stop leaves the visitor in charge of the
+  // current chapter; Next, Back and the chapter nav keep it playing from the new chapter.
+  // Visitors who ask for reduced motion get a Play button instead.
   var INTRO = [
     ["Someone opens the stair door…", walkDown],
     ["Door, then motion: someone's arriving, so the lights come on.", 1800],
     ["One button on the remote starts a movie.", function () { return play("movie"); }],
     ["Something's playing, so the lights go dark.", 2600]
   ];
-  var introPlayed = false;
-  var introOn = false;
+  var READ_BASE = 1200; // ms to hold any caption
+  var READ_PER_WORD = 200; // plus this per word, about 300 words a minute
+  var BETWEEN_CHAPTERS = 1500;
+  var tour = 0; // bumped to cancel a running tour
+  var touring = false;
+  var tourStarted = false;
 
-  function introUI(text, btn) {
-    $("intro").hidden = step !== 0;
+  function readTime(text) {
+    return READ_BASE + text.trim().split(/\s+/).length * READ_PER_WORD;
+  }
+
+  function tourUI(text) {
+    $("intro").hidden = false;
     $("intro-cap").textContent = text;
     $("intro-cap").hidden = !text;
-    $("intro-btn").textContent = btn;
+    $("intro-btn").textContent = touring ? "■ Stop" : step === steps.length - 1 ? "↻ Replay" : "▶ Play";
   }
 
-  async function playIntro() {
-    introPlayed = true;
-    introOn = true;
+  var WAIT_LIMIT = 30000; // ms to wait for the room to be ready for the next beat
+
+  async function waitFor(t, ready) {
+    for (var waited = 0; t === tour && !ready() && waited < WAIT_LIMIT; waited += 200) await realSleep(200);
+  }
+
+  async function playIntro(t) {
     reset();
-    var e = epoch;
-    for (var i = 0; i < INTRO.length; i++) {
-      introUI(INTRO[i][0], "■ Stop");
+    for (var i = 0; i < INTRO.length && t === tour; i++) {
+      tourUI(INTRO[i][0]);
       var act = INTRO[i][1];
       await (typeof act === "number" ? realSleep(act) : act());
-      if (e !== epoch) return;
     }
-    introOn = false;
-    introUI("", "↻ Replay");
   }
 
-  function stopIntro() {
-    introOn = false;
-    reset();
-    introUI("", "▶ Play intro");
+  // A chapter: its title while the visitor reads, then each "Try it" step, then its note.
+  async function playChapter(n, t) {
+    var sec = steps[n];
+    var title = sec.querySelector(".ch-num").textContent + " · " + sec.querySelector("h2").textContent;
+    var text = [].slice.call(sec.querySelectorAll(":scope > p:not(.ch-num):not(.try):not(.note)"))
+      .map(function (p) { return p.textContent; }).join(" ");
+    tourUI(title);
+    await realSleep(readTime(text));
+    var ids = [].slice.call(sec.querySelectorAll("[data-task]")).map(function (b) { return b.dataset.task; });
+    for (var i = 0; i < ids.length; i++) {
+      await waitFor(t, TASKS[ids[i]].ok);
+      if (t !== tour) return;
+      if (!TASKS[ids[i]].ok()) continue;
+      var before = sec.querySelectorAll("[data-after]:not([hidden])").length;
+      tourUI(sec.querySelector('[data-task="' + ids[i] + '"]').textContent);
+      await runTask(ids[i]);
+      if (NOTES[ids[i]]) await waitFor(t, NOTES[ids[i]]); // e.g. the projector reaching standby
+      if (t !== tour) return;
+      render();
+      var notes = sec.querySelectorAll("[data-after]:not([hidden])");
+      var note = notes.length > before ? notes[notes.length - 1].textContent : "";
+      if (note) tourUI(note);
+      await realSleep(note ? readTime(note) : READ_BASE);
+    }
+  }
+
+  async function runTour(from) {
+    var t = ++tour;
+    touring = tourStarted = true;
+    if (step !== from) goTo(from, false, true);
+    else tourUI("");
+    for (var n = from; n < steps.length - 1; n++) {
+      if (n !== step) goTo(n, false, true);
+      if (n === 0) await playIntro(t);
+      else await playChapter(n, t);
+      if (t !== tour) return;
+      await realSleep(BETWEEN_CHAPTERS);
+      if (t !== tour) return;
+    }
+    touring = false;
+    goTo(steps.length - 1, false, true);
+  }
+
+  // reset: put the current chapter back to its start, so its buttons are ready to press.
+  function stopTour(resetStep) {
+    tour++;
+    touring = false;
+    if (resetStep) goTo(step, false, true);
+    else tourUI("");
   }
 
   $("intro-btn").addEventListener("click", function () {
-    if (introOn) stopIntro();
-    else playIntro();
+    if (touring) stopTour(true);
+    else runTour(step === steps.length - 1 ? 0 : step);
   });
 
   if (!REDUCED && "IntersectionObserver" in window) {
@@ -1424,8 +1485,8 @@
       function (entries) {
         if (!entries[0].isIntersecting) return;
         seen.disconnect();
-        if (step === 0 && !introPlayed) setTimeout(function () {
-          if (step === 0 && !introPlayed) playIntro();
+        setTimeout(function () {
+          if (!tourStarted && step < steps.length - 1) runTour(step);
         }, 600);
       },
       { threshold: 0.6 }
@@ -1433,11 +1494,12 @@
     seen.observe(roomEl);
   }
 
-  function goTo(n, fromClick) {
+  // fromTour: the autoplay is moving on. Otherwise a running autoplay restarts from step n.
+  function goTo(n, fromClick, fromTour) {
     step = n;
-    introOn = false;
-    if ($("intro")) introUI("", introPlayed ? "↻ Replay" : "▶ Play intro");
     running = 0; // a step cut off mid-play never finishes, so don't wait for it
+    runGen++;
+    if (!fromTour) tour++;
     steps.forEach(function (s) {
       s.hidden = parseInt(s.dataset.step, 10) !== n;
     });
@@ -1452,6 +1514,8 @@
       delete shown[b.dataset.after];
     });
     SETUP[n]();
+    tourUI("");
+    if (touring && !fromTour) runTour(n);
     try {
       history.replaceState(null, "", HASH[n] ? "#" + HASH[n] : location.pathname + location.search);
     } catch (e) {}

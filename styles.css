@@ -1235,7 +1235,7 @@ a.card:hover {
   position: relative;
 }
 
-/* The intro's caption and its Stop / Replay button, over the bottom of the room */
+/* The autoplay caption and its Stop / Play / Replay button, over the bottom of the room */
 .intro {
   position: absolute;
   left: 12px;
