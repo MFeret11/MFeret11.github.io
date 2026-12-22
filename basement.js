@@ -10,7 +10,7 @@
   var GREEN = "#00aa23"; // Eagles Kelly green, rgb(0, 170, 35)
   var SYNTH = ["#ff9a0d", "#ff1ee8", "#0de2ff", "#ff2a9a"]; // Synthwave palette, one color per room zone
   var CIRCADIAN = 0.45; // Adaptive Lighting brightness at 8 PM
-  var GLOW = 0.03; // GLOW_PCT = 3
+  var GLOW = 0.08; // GLOW_PCT = 8, the lowest level the ceiling cans visibly light
   var NS = "http://www.w3.org/2000/svg";
   var REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -34,9 +34,9 @@
     walkCancel: ["Still someone here", "Motion at the bottom of the stairs after the door closed: someone's down here, so the lights stay on.", "basement.py", 575],
     group: ["A group coming down", "The door opened, motion at the bottom, then the door closed: that's the last person shutting it behind the first. Not a walk-out.", "basement.py", 565],
     stealth: ["Stealth stairs", "A show is on: stairs fade to 2% candlelight (2000 K) for 60 s. Enough to see the steps without washing out the screen. The room lights stay off.", "basement.py", 372],
-    preshow: ["Pre-show", "The theater is on but nothing's playing yet: the dimmer holds a 3% glow, the rest of the basement is dark, bias lights on.", "basement.py", 701],
+    preshow: ["Pre-show", "The theater is on but nothing's playing yet: the dimmer holds an 8% glow, the rest of the basement is dark, bias lights on.", "basement.py", 701],
     showtime: ["Showtime", "Something is playing: full blackout. Only the bias lights behind the screen stay on.", "basement.py", 686],
-    intermission: ["Intermission", "Paused: the dimmer comes up to a 3% glow (after 4 s in the real room). The lounge and bar stay off.", "basement.py", 692],
+    intermission: ["Intermission", "Paused: the dimmer comes up to an 8% glow (after 4 s in the real room). The lounge and bar stay off.", "basement.py", 692],
     music: ["Music", "Music stays fully dark, playing or paused. No glow state, by design.", "basement.py", 667],
     warmMusic: ["Music, projector still warm", "The projector is already on, so music leaves it running. Cutting its power now would stop the fans cooling the lamp. It goes to standby when the session ends.", "theater.py", 1956, STANDBY],
     coldMusic: ["Music, projector cold", "The projector is cold, so its power is cut before the receiver wakes. Otherwise HDMI-CEC could light the lamp just to play a song.", "theater.py", 1945, STANDBY],
@@ -655,7 +655,7 @@
   }
 
   // ---------- rendering ----------
-  // Low brightness is hard to see in a cartoon, so map 3% to something visible.
+  // Low brightness is hard to see in a cartoon, so map 8% to something visible.
   function vis(b) {
     return b <= 0 ? 0 : 0.32 + 0.68 * Math.min(1, b);
   }
@@ -911,8 +911,8 @@
     if (playing) {
       if (S.social) log("Paused. Social mode is on, so the lights don't move");
       else if (S.mode === "music") log("Paused. Music stays fully dark by design");
-      else if (S.mode === "movie") log("Paused: dimmer to a 3% glow");
-      else log("Game idle: dimmer to a 3% glow");
+      else if (S.mode === "movie") log("Paused: dimmer to an 8% glow");
+      else log("Game idle: dimmer to an 8% glow");
     } else {
       if (!S.social && S.mode !== "music") log("Playing: back to blackout");
       else log("Playing");
