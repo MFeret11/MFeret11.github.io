@@ -493,9 +493,6 @@ main.wrap {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
-.grid-2 {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-}
 
 a.card {
   display: block;
@@ -927,13 +924,6 @@ a.card:hover {
   font-weight: 600;
 }
 
-.callout {
-  border-left: 3px solid var(--accent);
-  background: var(--accent-soft);
-  padding: 10px 14px;
-  border-radius: 0 10px 10px 0;
-  margin: 0 0 1em;
-}
 
 .earlier {
   display: grid;
@@ -1201,15 +1191,6 @@ a.card:hover {
   flex: 1 1 100%;
 }
 
-.rule-tag {
-  font: 600 0.68rem var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: #120c24;
-  background: #a78bfa;
-  border-radius: 4px;
-  padding: 1px 6px;
-}
 
 .rule a {
   font-family: var(--font-mono);
@@ -1309,20 +1290,6 @@ a.card:hover {
   margin-top: 20px;
 }
 
-.control-group h3 {
-  font-size: 0.8rem;
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  margin-bottom: 8px;
-}
-
-.btn-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 
 .btn[aria-pressed="true"] {
   background: var(--accent);
@@ -1339,26 +1306,12 @@ a.card:hover {
   cursor: not-allowed;
 }
 
-.btn.danger {
-  border-color: #c62828;
-  color: #c62828;
-}
-
-:root[data-theme="dark"] .btn.danger {
-  border-color: #ef9a9a;
-  color: #ef9a9a;
-}
 
 .btn.ghost {
   background: transparent;
   color: var(--muted);
 }
 
-.hint {
-  margin: 8px 0 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
 
 .check {
   display: flex;
@@ -1595,14 +1548,6 @@ a.card:hover {
   margin: 0 0 10px;
 }
 
-.overview {
-  margin: 4px 0 0;
-  padding-left: 1.4em;
-}
-
-.overview li {
-  margin-bottom: 4px;
-}
 
 .step .try {
   margin: 18px 0 8px;
@@ -1634,10 +1579,6 @@ a.card:hover {
   text-align: left;
 }
 
-.task-hint {
-  font-size: 0.85rem;
-  color: var(--muted);
-}
 
 .btn.task.done::after {
   content: " ✓";
@@ -1726,9 +1667,6 @@ a.card:hover {
   border: 0;
 }
 
-.freeplay .panel {
-  margin-top: 20px;
-}
 
 /* The mmWave sensor's coverage: faint until someone's in it. */
 .mm-zone {
@@ -1838,10 +1776,6 @@ a.card:hover {
 }
 
 /* ---------- Commute demo ---------- */
-/* An odd card out on the home grid spans the full row. */
-.grid-2 > :last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
 
 .cm-stage {
   display: grid;
